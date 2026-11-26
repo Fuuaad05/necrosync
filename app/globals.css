@@ -1,0 +1,165 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens are defined in tailwind.config.ts and mirrored here for non-utility use. */
+:root {
+  --legacy-bg: theme("colors.legacy.bg");
+  --legacy-green: theme("colors.legacy.green");
+  --legacy-border: theme("colors.legacy.border");
+  --vector-bg: theme("colors.vector.bg");
+  --vector-text: theme("colors.vector.text");
+  --vector-accent: theme("colors.vector.accent");
+  --frame: theme("colors.frame");
+  --alert: theme("colors.alert");
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--vector-bg);
+  color: var(--vector-text);
+}
+
+body {
+  font-family: var(--font-geist-sans), Inter, ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Square scrollbars, solid colors. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--frame) transparent;
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--frame);
+  border-radius: 0;
+}
+.scroll-legacy {
+  scrollbar-color: var(--legacy-border) var(--legacy-bg);
+}
+.scroll-legacy::-webkit-scrollbar-thumb {
+  background: var(--legacy-border);
+}
+.scroll-legacy::-webkit-scrollbar-corner {
+  background: var(--legacy-bg);
+}
+
+:focus-visible {
+  outline: 1px solid var(--vector-accent);
+  outline-offset: 1px;
+}
+.zone-legacy :focus-visible {
+  outline-color: var(--legacy-green);
+}
+
+@layer components {
+  /* 24px graph paper, 1px hard lines. */
+  .grid-legacy {
+    background-color: var(--legacy-bg);
+    background-image:
+      linear-gradient(to right, theme("colors.legacy.border / 28%") 1px, transparent 1px),
+      linear-gradient(to bottom, theme("colors.legacy.border / 28%") 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+  .grid-vector {
+    background-color: var(--vector-bg);
+    background-image:
+      linear-gradient(to right, theme("colors.frame / 55%") 1px, transparent 1px),
+      linear-gradient(to bottom, theme("colors.frame / 55%") 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* CRT scanlines: 1px dark line every 3px, drawn over the content. */
+  .crt-scanlines {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0.2) 0,
+      rgb(0 0 0 / 0.2) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+  }
+  .crt-text {
+    text-shadow: 0 0 2px rgb(0 255 102 / 0.35);
+  }
+  .crt ::selection {
+    background: var(--legacy-green);
+    color: var(--legacy-bg);
+  }
+
+  /* Dashed conduit between pipeline agents; moves while data flows. */
+  .flow-v {
+    width: 2px;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      var(--flow-color, var(--frame)) 0,
+      var(--flow-color, var(--frame)) 4px,
+      transparent 4px,
+      transparent 8px
+    );
+    background-size: 2px 8px;
+  }
+  .flow-v[data-active="true"] {
+    animation: flow-down 0.5s linear infinite;
+  }
+
+  /* Typewriter reveal for a freshly streamed record (runs once, on mount). */
+  .type-in {
+    animation: type-in 240ms steps(32, end) both;
+  }
+
+  /* Status badge glow: hard-edged box-shadow in the agent's solid color. */
+  .badge-glow {
+    box-shadow: 0 0 6px 0 var(--glow, transparent);
+  }
+  .badge-glow[data-running="true"] {
+    animation: glow-pulse 0.9s ease-in-out infinite;
+  }
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 2px 0 var(--glow, transparent);
+  }
+  50% {
+    box-shadow: 0 0 10px 1px var(--glow, transparent);
+  }
+}
+
+@keyframes flow-down {
+  from {
+    background-position-y: 0;
+  }
+  to {
+    background-position-y: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flow-v[data-active="true"],
+  .animate-blink,
+  .type-in,
+  .badge-glow[data-running="true"] {
+    animation: none;
+  }
+}

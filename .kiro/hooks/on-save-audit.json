@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "On-save design and typing audit",
+      "trigger": "PostFileSave",
+      "description": "After a .ts, .tsx or .css file is saved, scans it for banned copy, radii above rounded-sm, indigo/purple/cyan palettes, gradients, blur and loose any types, and appends the result to .kiro/audit/on-save-audit.log. Never blocks.",
+      "matcher": "\\.(tsx?|css)$",
+      "action": {
+        "type": "command",
+        "command": "node .kiro/hooks/scripts/on-save-audit.mjs",
+        "timeout": 20
+      }
+    }
+  ]
+}
